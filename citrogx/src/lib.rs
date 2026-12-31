@@ -24,12 +24,15 @@ impl Engine {
             None
         }
     }
+
     pub fn stopped(&self) -> bool {
         unsafe { sys::cgx_stopped() }
     }
+
     pub fn refreshes(&self) -> u32 {
         unsafe { sys::cgx_refreshes() }
     }
+
     pub fn wait_refresh(&self, n: u32) {
         unsafe { sys::cgx_wait_refresh(n) }
     }
@@ -55,19 +58,45 @@ pub struct Step<'e> {
     _engine: PhantomData<&'e mut Engine>,
 }
 
-impl Step<'_> {
+impl<'a> Step<'a> {
     pub fn setup_flat_screen(&mut self, clear_rgba: u32) {
         unsafe { sys::cgx_setup_flat_screen(clear_rgba) }
     }
 
-    pub fn triangles(&mut self, n: usize, fill: impl FnOnce(&mut [Vertex])) -> bool {
-        let p = unsafe { sys::cgx_vertices(n as u32) } as *mut Vertex;
-        if p.is_null() {
-            return false;
+    pub fn triangles(&mut self, n: u32, fill: impl FnOnce(&mut [Vertex])) {
+        unsafe {
+            let ptr = sys::cgx_vertices(n) as *mut Vertex;
+            if !ptr.is_null() {
+                let slice = core::slice::from_raw_parts_mut(ptr, n as usize);
+                fill(slice);
+                sys::cgx_draw_triangles(ptr as *mut sys::CgxVertex, n);
+            }
         }
-        let slice = unsafe { std::slice::from_raw_parts_mut(p, n) };
-        fill(slice);
-        unsafe { sys::cgx_draw_triangles(p as *mut sys::CgxVertex, n as u32) };
-        true
+    }
+
+    pub fn textured_cube(
+        &mut self,
+        view: &[[f32; 4]; 3],
+        projection: &[[f32; 4]; 4],
+        clear_color: u32,
+        before: &[[f32; 4]; 3],
+        now: &[[f32; 4]; 3],
+        tex_w: u32,
+        tex_h: u32,
+        tex_data: &[u8],
+    ) -> bool {
+        debug_assert_eq!(tex_data.len(), (tex_w * tex_h) as usize);
+        unsafe {
+            sys::cgx_shim_draw_cube(
+                view.as_ptr(),
+                projection.as_ptr(),
+                clear_color,
+                before.as_ptr(),
+                now.as_ptr(),
+                tex_w,
+                tex_h,
+                tex_data.as_ptr(),
+            )
+        }
     }
 }

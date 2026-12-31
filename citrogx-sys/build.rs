@@ -15,14 +15,18 @@ fn main() {
         .build_target("cgxshim")
         .build();
 
-    println!("cargo:rustc-link-search=native={}/build", dst.display());
+    let build_dir = dst.join("build");
+    println!("cargo:rustc-link-search=native={}", dst.display());
+    println!("cargo:rustc-link-search=native={}", build_dir.display());
     println!(
-        "cargo:rustc-link-search=native={}/build/CitroGX",
-        dst.display()
+        "cargo:rustc-link-search=native={}",
+        build_dir.join("CitroGX").display()
     );
     println!("cargo:rustc-link-lib=static=cgxshim");
     println!("cargo:rustc-link-lib=static=citrogx");
     println!("cargo:rustc-link-lib=stdc++");
+
+    println!("cargo:rerun-if-env-changed=DEVKITPRO");
     println!("cargo:rerun-if-changed=cpp");
     println!("cargo:rerun-if-changed=../external/CitroGX/src");
 }
