@@ -4,3 +4,7 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
+citrogx-sys = { path = "../citrogx-sys" }
+
+[dev-dependencies]
+ctru-sys = { git = "https://github.com/rust3ds/ctru-rs.git" }
