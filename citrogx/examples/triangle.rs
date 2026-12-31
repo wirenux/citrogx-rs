@@ -31,7 +31,7 @@ fn main() {
 
         let next = engine.refreshes() + 1;
         let ok = engine.step(1, |s| {
-            s.setup_flat_screen(0x101526ff);
+            s.setup_flat_screen(0x000000ff);
             s.triangles(3, |v| {
                 for i in 0..3 {
                     let a = angle + i as f32 * 2.0943951;
