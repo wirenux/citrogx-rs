@@ -1,0 +1,3 @@
+[submodule "CitroGX"]
+	path = external/CitroGX
+	url = https://github.com/EstebanPdN/CitroGX.git

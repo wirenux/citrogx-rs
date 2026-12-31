@@ -1,0 +1,3 @@
+[workspace]
+members = ["citrogx-sys", "citrogx"]
+resolver = "2"
