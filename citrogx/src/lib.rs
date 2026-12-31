@@ -10,7 +10,6 @@ pub struct Vertex {
     pub color: [u8; 4],
 }
 
-// Il ne doit exister qu'un seul moteur, sur un seul thread.
 pub struct Engine {
     _not_send_sync: PhantomData<*const ()>,
 }
@@ -35,7 +34,6 @@ impl Engine {
         unsafe { sys::cgx_wait_refresh(n) }
     }
 
-    /// begin_step, ta closure, puis end_step (même en cas d'early return).
     pub fn step<R>(&mut self, pictures: u32, f: impl FnOnce(&mut Step<'_>) -> R) -> R {
         unsafe { sys::cgx_begin_step(pictures) };
         let mut step = Step {
@@ -50,7 +48,7 @@ impl Engine {
 impl Drop for Engine {
     fn drop(&mut self) {
         unsafe { sys::cgx_stop() }
-    } // plus de stop() oublié
+    }
 }
 
 pub struct Step<'e> {
@@ -62,8 +60,6 @@ impl Step<'_> {
         unsafe { sys::cgx_setup_flat_screen(clear_rgba) }
     }
 
-    /// Remplit `n` sommets dans la closure, puis dessine un triangle (n = 3).
-    /// Les sommets n'existent que pendant la closure : impossible de les garder après le step.
     pub fn triangles(&mut self, n: usize, fill: impl FnOnce(&mut [Vertex])) -> bool {
         let p = unsafe { sys::cgx_vertices(n as u32) } as *mut Vertex;
         if p.is_null() {

@@ -4,8 +4,13 @@ fn main() {
     unsafe {
         // gfxInit(GSP_BGR8_OES, GSP_RGB565_OES, false)
         ctru_sys::gfxInit(ctru_sys::GSP_BGR8_OES, ctru_sys::GSP_RGB565_OES, false);
+        ctru_sys::consoleInit(ctru_sys::GFX_BOTTOM, core::ptr::null_mut());
+        println!(
+            "\x1b[2;2HCitroGX Engine 1.0\x1b[4;2HVertex colors\x1b[7;2HA      Pause or resume\x1b[9;2HSTART  Exit"
+        );
     }
     let Some(mut engine) = Engine::start() else {
+        println!("\x1b[12;2HRenderer startup failed.");
         return;
     };
 
